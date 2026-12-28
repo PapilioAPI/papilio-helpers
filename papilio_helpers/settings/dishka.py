@@ -1,6 +1,8 @@
 from dishka import Provider, Scope
 from pydantic_settings import BaseSettings
 
+__all__ = ["SettingsProvider"]
+
 
 class SettingsProvider(Provider):
     """Provide a validated settings instance under its concrete type."""
