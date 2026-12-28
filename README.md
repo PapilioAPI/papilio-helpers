@@ -10,12 +10,14 @@
 
 Work with sequences, input validators, settings, module discovery and explicit thread or process execution.
 
-## Local installation
+Select a sequence operation, validator or discovery tool directly. Settings loaders and process execution each have their own extra.
 
-Development checkout · Python >=3.11. Place the matching Papilio wheels in a sibling `wheels/` directory when installing local dependencies.
+## Install from source
+
+Development build • Python >=3.11. Run in a virtual environment from the repository root.
 
 ```sh
-python -m pip install --find-links ../wheels .
+python -m pip install .
 ```
 
 ## Example
@@ -29,3 +31,11 @@ assert list(seq.unique([1, 1, 2])) == [1, 2]
 ## Optional features
 
 `process`, `settings`, `settings-dishka`, `settings-yaml`
+
+Example installation
+
+```sh
+python -m pip install ".[process]"
+```
+
+[Usage and configuration](docs/README.md) · [GitHub Issues](https://github.com/PapilioAPI/papilio-helpers/issues)
