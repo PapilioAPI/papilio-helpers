@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Generator
 from types import ModuleType
 from typing import TypeVar, overload
 
@@ -54,7 +54,7 @@ def get(module: ModuleType, name: str, /, *, kind: type[T] | None = None) -> obj
     return value
 
 
-def _public_values(module: ModuleType) -> Iterator[object]:
+def _public_values(module: ModuleType) -> Generator[object, None, None]:
     namespace: dict[str, object] = vars(module)
     for name in sorted(namespace):
         if not name.startswith("_"):
