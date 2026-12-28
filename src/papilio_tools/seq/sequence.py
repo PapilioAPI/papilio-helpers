@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 import builtins
-from collections import deque
 from collections.abc import Callable, Hashable, Iterable, Iterator
 from functools import reduce
 from itertools import (
     accumulate,
     chain,
-    count,
     dropwhile,
     filterfalse,
     islice,
@@ -15,7 +13,10 @@ from itertools import (
 )
 from typing import Generic, TypeGuard, TypeVar, overload
 
-from ._items import chunk, unique, windowed
+from ._batch import batched, check_chunk_size, window_start
+from ._consume import count as count_items
+from ._consume import last as last_item
+from ._distinct import unique
 
 T = TypeVar("T", covariant=True)
 U = TypeVar("U")
@@ -37,6 +38,7 @@ class Seq(Generic[T]):
         return self._start()
 
     def map(self, fn: Callable[[T], U], /) -> Seq[U]:
+        """Apply fn only as each output is requested."""
         return Seq(lambda: map(fn, self))
 
     @overload
@@ -46,9 +48,11 @@ class Seq(Generic[T]):
     def filter(self, fn: Callable[[T], object], /) -> Seq[T]: ...
 
     def filter(self, fn: Callable[[T], object], /) -> Seq[object]:
+        """Keep matching items, narrowing the result for type guards."""
         return Seq(lambda: filter(fn, self))
 
     def reject(self, fn: Callable[[T], object], /) -> Seq[T]:
+        """Keep items for which fn returns a falsey value."""
         return Seq(lambda: filterfalse(fn, self))
 
     def compact(self: Seq[U | None]) -> Seq[U]:
@@ -56,6 +60,8 @@ class Seq(Generic[T]):
         return self.filter(_present)
 
     def flat_map(self, fn: Callable[[T], Iterable[U]], /) -> Seq[U]:
+        """Visit each mapped iterable fully before reading the next input."""
+
         def start() -> Iterator[U]:
             batches = map(fn, self)
             return chain.from_iterable(batches)
@@ -63,44 +69,53 @@ class Seq(Generic[T]):
         return Seq(start)
 
     def flatten(self: Seq[Iterable[U]]) -> Seq[U]:
+        """Remove one level of nesting, skipping empty iterables."""
         return Seq(lambda: chain.from_iterable(self))
 
     def concat(self, *sources: Iterable[T]) -> Seq[T]:
+        """Read this sequence first, then each source in argument order."""
         return Seq(lambda: chain(self, *sources))
 
     def zip(self, other: Iterable[U], /, *, strict: bool = False) -> Seq[tuple[T, U]]:
+        """Pair items lazily. Strict mode raises on unequal lengths."""
         return Seq(lambda: zip(self, other, strict=strict))
 
     def enumerate(self, start: int = 0) -> Seq[tuple[int, T]]:
+        """Number items starting at start on each traversal."""
         return Seq(lambda: enumerate(self, start))
 
     def take(self, count: int, /) -> Seq[T]:
+        """Read at most count items without probing the next one."""
         if count < 0:
             raise ValueError("take count must be nonnegative")
         return Seq(lambda: islice(self, count))
 
     def skip(self, count: int, /) -> Seq[T]:
+        """Discard the first count items when iteration starts."""
         if count < 0:
             raise ValueError("skip count must be nonnegative")
         return Seq(lambda: islice(self, count, None))
 
     def take_while(self, fn: Callable[[T], object], /) -> Seq[T]:
+        """Stop after consuming the first item that fails the predicate."""
         return Seq(lambda: takewhile(fn, self))
 
     def skip_while(self, fn: Callable[[T], object], /) -> Seq[T]:
+        """Keep the first item that fails the predicate and all later items."""
         return Seq(lambda: dropwhile(fn, self))
 
     def chunk(self, size: int, /) -> Seq[tuple[T, ...]]:
-        if size < 1:
-            raise ValueError("chunk size must be positive")
-        return Seq(lambda: chunk(self, size))
+        """Group consecutive items, keeping any short final group."""
+        check_chunk_size(size)
+        return Seq(lambda: batched(self, size))
 
     def windowed(self, size: int, /) -> Seq[tuple[T, ...]]:
-        if size < 1:
-            raise ValueError("window size must be positive")
-        return Seq(lambda: windowed(self, size))
+        """Slide one item at a time and emit only full windows."""
+        start = window_start(self, size)
+        return Seq(start)
 
     def unique(self, *, key: Callable[[T], Hashable] | None = None) -> Seq[T]:
+        """Keep the first occurrence of each value or key per traversal."""
         return Seq(lambda: unique(self, key=key))
 
     def scan(self, fn: Callable[[T, T], T], /) -> Seq[T]:
@@ -114,6 +129,7 @@ class Seq(Generic[T]):
     def first(self, default: U) -> T | U: ...
 
     def first(self, default: U | None = None) -> T | U | None:
+        """Read one item, using default only when the source is empty."""
         items = builtins.iter(self)
         return next(items, default)
 
@@ -124,29 +140,31 @@ class Seq(Generic[T]):
     def last(self, default: U) -> T | U: ...
 
     def last(self, default: U | None = None) -> T | U | None:
-        tail = deque(self, maxlen=1)
-        return tail[0] if tail else default
+        """Exhaust the input and retain just the last item, or default if empty."""
+        return last_item(self, default)
 
     def any(self) -> bool:
+        """Stop at the first truthy value. Empty inputs return False."""
         return any(self)
 
     def all(self) -> bool:
+        """Stop at the first falsey value. Empty inputs return True."""
         return all(self)
 
     def count(self) -> int:
-        counter = count()
-        # Zip advances the counter only after an item is read.
-        pairs = zip(self, counter)
-        deque(pairs, maxlen=0)
-        return next(counter)
+        """Consume and count the remaining items without collecting them."""
+        return count_items(self)
 
     def reduce(self, fn: Callable[[U, T], U], initial: U, /) -> U:
+        """Fold from left to right, returning initial for an empty input."""
         return reduce(fn, self, initial)
 
     def to_list(self) -> list[T]:
+        """Collect the remaining items in source order."""
         return list(self)
 
     def to_tuple(self) -> tuple[T, ...]:
+        """Collect the remaining items as an immutable sequence."""
         return tuple(self)
 
 
