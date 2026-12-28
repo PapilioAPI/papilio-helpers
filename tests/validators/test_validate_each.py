@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Generator
 from dataclasses import dataclass
 from typing import assert_type
 
@@ -68,7 +68,7 @@ def test_validate_each_evaluates_items_once_and_skips_success_error_factories() 
 
 
 def test_validate_each_does_not_read_past_a_predicate_exception() -> None:
-    def rows() -> Iterator[int]:
+    def rows() -> Generator[int, None, None]:
         yield 1
         yield 2
         yield 3

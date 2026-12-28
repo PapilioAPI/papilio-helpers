@@ -1,7 +1,8 @@
 """Validate Python values with application-defined rules and errors."""
 
-from ._batch import BatchResult, match_batch, validate_each
-from ._scalar import (
+from .batch import match_batch, validate_each
+from .result import BatchResult
+from .scalar import (
     ensure,
     in_range,
     matches,

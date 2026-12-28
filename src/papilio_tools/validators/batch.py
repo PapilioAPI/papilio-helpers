@@ -1,18 +1,12 @@
 from collections.abc import Callable, Hashable, Iterable
-from dataclasses import dataclass
-from typing import Generic, TypeVar, overload
+from typing import TypeVar, overload
+
+from . import _errors, _matching
+from .result import BatchResult
 
 _Key = TypeVar("_Key", bound=Hashable)
 _Row = TypeVar("_Row", covariant=True)
 _Issue = TypeVar("_Issue", covariant=True)
-
-
-@dataclass(frozen=True, slots=True)
-class BatchResult(Generic[_Row, _Issue]):
-    """Accepted items and errors, each in input order."""
-
-    items: tuple[_Row, ...]
-    errors: tuple[_Issue, ...]
 
 
 @overload
@@ -45,21 +39,18 @@ def validate_each(
     accepted items and errors retain input order. Callback exceptions
     propagate rather than being collected.
     """
+    reject = _errors.rejected if error is None else error
     items: list[_Row] = []
     errors: list[_Issue | ValueError] = []
     for index, row in enumerate(rows):
         if predicate(row):
             items.append(row)
-        elif error is not None:
-            exception = error(index, row)
-            errors.append(exception)
         else:
-            message = f"Item at index {index} did not satisfy the predicate"
-            failure = ValueError(message)
-            errors.append(failure)
-    items_tuple = tuple(items)
-    errors_tuple = tuple(errors)
-    return BatchResult(items_tuple, errors_tuple)
+            issue = reject(index, row)
+            errors.append(issue)
+    accepted = tuple(items)
+    failures = tuple(errors)
+    return BatchResult(accepted, failures)
 
 
 @overload
@@ -98,23 +89,6 @@ def match_batch(
     the first position of a requested key counts. Missing keys never raise by
     themselves, even when none match. Callback exceptions propagate.
     """
+    missing = _errors.missing if error is None else error
     by_key = {key(row): row for row in rows}
-    seen: set[_Key] = set()
-    items: list[_Row] = []
-    errors: list[_Issue | ValueError] = []
-    for index, value in enumerate(requested):
-        if deduplicate:
-            if value in seen:
-                continue
-            seen.add(value)
-        if value in by_key:
-            items.append(by_key[value])
-        elif error is not None:
-            exception = error(index, value)
-            errors.append(exception)
-        else:
-            failure = ValueError(f"No match for requested key at index {index}")
-            errors.append(failure)
-    items_tuple = tuple(items)
-    errors_tuple = tuple(errors)
-    return BatchResult(items_tuple, errors_tuple)
+    return _matching.match(requested, by_key, missing, deduplicate=deduplicate)
