@@ -1,5 +1,5 @@
 import asyncio
-from collections.abc import Iterator
+from collections.abc import Generator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import aclosing
 from contextvars import ContextVar
@@ -61,7 +61,7 @@ def test_spawned_process_returns_results_reuses_workers_and_propagates_errors() 
 def test_thread_stream_has_backpressure_and_preserves_input_order() -> None:
     consumed: list[int] = []
 
-    def source() -> Iterator[int]:
+    def source() -> Generator[int, None, None]:
         for value in (3, 1, 2, 4):
             consumed.append(value)
             yield value
@@ -115,3 +115,25 @@ def test_cancelling_the_await_leaves_running_thread_active() -> None:
 
     with ThreadPoolExecutor(max_workers=1) as pool:
         asyncio.run(check(pool))
+
+
+def test_failed_window_does_not_yield_or_consume_the_next_window() -> None:
+    async def check() -> None:
+        source = iter(("1", "invalid", "3"))
+        results = thread.imap(int, source, limit=2)
+        with pytest.raises(ExceptionGroup) as raised:
+            await anext(results)
+        assert raised.value.subgroup(ValueError) is not None
+        assert next(source) == "3"
+
+    asyncio.run(check())
+
+
+def test_early_close_preserves_the_next_window() -> None:
+    async def check() -> None:
+        source = iter(range(8))
+        async with aclosing(thread.imap(str, source, limit=3)) as results:
+            assert await anext(results) == "0"
+        assert next(source) == 3
+
+    asyncio.run(check())

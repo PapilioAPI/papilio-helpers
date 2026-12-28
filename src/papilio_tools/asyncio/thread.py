@@ -8,7 +8,9 @@ from contextvars import copy_context
 from functools import partial
 from typing import ParamSpec, TypeVar
 
-from . import _batch, _pool
+from ._batch import ordered
+from ._executor import managed
+from ._executor import run as submit
 
 __all__ = ["imap", "map", "pool", "run", "run_in"]
 
@@ -23,7 +25,7 @@ async def pool(
 ) -> AsyncGenerator[ThreadPoolExecutor, None]:
     """Own a dedicated thread pool and close it outside the event loop."""
     executor = ThreadPoolExecutor(max_workers=workers, thread_name_prefix=name)
-    async with _pool.managed(executor):
+    async with managed(executor):
         yield executor
 
 
@@ -36,7 +38,7 @@ async def run_in(
 ) -> T:
     """Run in the supplied thread pool with the caller's context variables."""
     context = copy_context()
-    result = await _pool.run(executor, context.run, function, *args, **kwargs)
+    result = await submit(executor, context.run, function, *args, **kwargs)
     return result
 
 
@@ -54,7 +56,7 @@ def imap(
         if executor is None
         else partial(run_in, executor, function)
     )
-    return _batch.ordered(call, items, limit=limit)
+    return ordered(call, items, limit=limit)
 
 
 async def map(

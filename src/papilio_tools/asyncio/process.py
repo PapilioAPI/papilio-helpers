@@ -8,7 +8,9 @@ from multiprocessing import get_context
 from multiprocessing.context import BaseContext
 from typing import ParamSpec, TypeVar
 
-from . import _batch, _pool
+from ._batch import ordered
+from ._executor import managed
+from ._executor import run as submit
 
 __all__ = ["imap", "isolated", "map", "pool", "run"]
 
@@ -25,7 +27,7 @@ async def pool(
     if context is None:
         context = get_context("spawn")
     executor = ProcessPoolExecutor(max_workers=workers, mp_context=context)
-    async with _pool.managed(executor):
+    async with managed(executor):
         yield executor
 
 
@@ -37,7 +39,7 @@ async def run(
     **kwargs: P.kwargs,
 ) -> T:
     """Run a picklable call in the supplied pool and await its result."""
-    result = await _pool.run(executor, function, *args, **kwargs)
+    result = await submit(executor, function, *args, **kwargs)
     return result
 
 
@@ -51,7 +53,7 @@ def imap(
 ) -> AsyncGenerator[T, None]:
     """Yield results in input order with at most limit items per window."""
     call = partial(run, executor, function)
-    return _batch.ordered(call, items, limit=limit)
+    return ordered(call, items, limit=limit)
 
 
 async def map(
