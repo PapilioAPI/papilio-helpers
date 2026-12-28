@@ -1,7 +1,7 @@
 from collections.abc import Callable, Hashable, Iterable
 from typing import TypeVar, overload
 
-from . import _errors, _matching
+from . import _errors
 from .result import BatchResult
 
 _Key = TypeVar("_Key", bound=Hashable)
@@ -46,11 +46,8 @@ def validate_each(
         if predicate(row):
             items.append(row)
         else:
-            issue = reject(index, row)
-            errors.append(issue)
-    accepted = tuple(items)
-    failures = tuple(errors)
-    return BatchResult(accepted, failures)
+            errors.append(reject(index, row))
+    return BatchResult(tuple(items), tuple(errors))
 
 
 @overload
@@ -91,4 +88,20 @@ def match_batch(
     """
     missing = _errors.missing if error is None else error
     by_key = {key(row): row for row in rows}
-    return _matching.match(requested, by_key, missing, deduplicate=deduplicate)
+    items: list[_Row] = []
+    errors: list[_Issue | ValueError] = []
+    seen: set[_Key] | None = set() if deduplicate else None
+
+    # Enumerate before deduplication so errors refer to the original request.
+    for index, requested_key in enumerate(requested):
+        if seen is not None:
+            if requested_key in seen:
+                continue
+            seen.add(requested_key)
+
+        if requested_key in by_key:
+            items.append(by_key[requested_key])
+        else:
+            errors.append(missing(index, requested_key))
+
+    return BatchResult(tuple(items), tuple(errors))

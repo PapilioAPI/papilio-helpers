@@ -121,3 +121,12 @@ def test_batch_counts_none_as_a_matching_row_when_the_selector_maps_it() -> None
     )
     assert result.items == (None,)
     assert result.errors == ()
+
+
+def test_key_errors_from_lookup_are_not_missing_rows() -> None:
+    class BrokenKey:
+        def __hash__(self) -> int:
+            raise KeyError("unavailable")
+
+    with pytest.raises(KeyError, match="unavailable"):
+        match_batch([BrokenKey()], [0], key=lambda _: 0, deduplicate=False)
