@@ -3,7 +3,7 @@ from operator import itemgetter
 
 import pytest
 
-from papilio_tools import seq
+from papilio_helpers import seq
 
 
 def test_unique_keeps_first_match_and_key_order() -> None:

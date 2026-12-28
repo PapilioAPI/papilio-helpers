@@ -9,7 +9,7 @@ from typing import assert_type
 
 import pytest
 
-from papilio_tools.asyncio import process, thread
+from papilio_helpers.asyncio import process, thread
 
 
 def test_threads_forward_arguments_and_context() -> None:

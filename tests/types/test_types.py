@@ -4,7 +4,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import get_args
 
-from papilio_tools.types import BytesLike, FileSource, JSONObject, Number, PathLike
+from papilio_helpers.types import BytesLike, FileSource, JSONObject, Number, PathLike
 
 
 def test_nested_json_values() -> None:

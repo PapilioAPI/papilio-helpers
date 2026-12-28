@@ -4,7 +4,7 @@ from typing import assert_type
 
 import pytest
 
-from papilio_tools import seq
+from papilio_helpers import seq
 
 
 def test_chunk_keeps_incomplete_tail() -> None:

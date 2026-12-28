@@ -4,7 +4,7 @@ from typing import assert_type
 
 import pytest
 
-from papilio_tools import discovery
+from papilio_helpers import discovery
 
 
 def test_discover_classes_and_objects_from_a_module(

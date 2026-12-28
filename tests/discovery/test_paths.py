@@ -4,7 +4,7 @@ from typing import assert_type
 
 import pytest
 
-from papilio_tools import discovery
+from papilio_helpers import discovery
 
 
 def test_from_file_returns_an_absolute_path_for_a_regular_file(

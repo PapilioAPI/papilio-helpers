@@ -3,7 +3,7 @@ from typing import assert_type
 
 import pytest
 
-from papilio_tools.validators import BatchResult, match_batch
+from papilio_helpers.validators import BatchResult, match_batch
 
 
 @dataclass(frozen=True)

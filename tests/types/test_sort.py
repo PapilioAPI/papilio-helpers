@@ -1,6 +1,6 @@
 from typing import get_args
 
-from papilio_tools.types import SortDirection
+from papilio_helpers.types import SortDirection
 
 
 def test_sort_directions() -> None:

@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling>=1.32,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "papilio-helpers"
+version = "0.1.0.dev0"
+description = "Python sequences, discovery, settings, validators and asynchronous utilities"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Source = "https://github.com/PapilioAPI/papilio-helpers"
+Documentation = "https://github.com/PapilioAPI/papilio-helpers/tree/main/docs"
+Issues = "https://github.com/PapilioAPI/papilio-helpers/issues"
+
+[project.optional-dependencies]
+process = ["anyio>=4.4,<5"]
+settings = ["pydantic-settings>=2.8,<3"]
+settings-dishka = ["papilio-helpers[settings]", "dishka>=1.8,<2"]
+settings-yaml = ["papilio-helpers[settings]", "PyYAML>=6,<7"]
+
+[dependency-groups]
+test = ["pytest>=9,<10"]
+dev = ["ruff>=0.15,<1", "pyright>=1.1.390,<2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["papilio_helpers"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["papilio_helpers", "tests", "docs", "assets", "benchmarks", "scripts", "typings", "CHANGELOG.md", "LICENSE", "README.md", "README.fa.md", "SECURITY.md", "CONTRIBUTING.md", "ARCHITECTURE.md", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.pyright]
+include = ["papilio_helpers", "tests"]
+pythonVersion = "3.11"
+typeCheckingMode = "strict"

@@ -4,7 +4,7 @@ from itertools import pairwise
 from statistics import median
 from timeit import Timer
 
-from papilio_tools import seq
+from papilio_helpers import seq
 
 
 def keep(value: int) -> bool:

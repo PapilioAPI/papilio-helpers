@@ -4,7 +4,7 @@ from typing import assert_type
 
 import pytest
 
-from papilio_tools.validators import BatchResult, validate_each
+from papilio_helpers.validators import BatchResult, validate_each
 
 
 @dataclass(frozen=True)

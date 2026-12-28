@@ -5,7 +5,7 @@ from typing import TypeGuard, assert_type
 
 import pytest
 
-from papilio_tools import seq
+from papilio_helpers import seq
 
 
 def test_pipeline_is_lazy_and_does_not_read_past_take() -> None:

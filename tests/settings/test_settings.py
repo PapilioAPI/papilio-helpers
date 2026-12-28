@@ -8,7 +8,7 @@ def test_native_sources_keep_priority(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pytest.importorskip("pydantic_settings")
-    from papilio_tools.settings import Settings, SettingsConfigDict
+    from papilio_helpers.settings import Settings, SettingsConfigDict
 
     file = tmp_path / "app.toml"
     file.write_text("workers = 2\n", encoding="utf-8")
@@ -59,7 +59,7 @@ def test_single_file_reads_nested_settings(
         pytest.importorskip("yaml")
     from pydantic import BaseModel, Field
 
-    from papilio_tools.settings import Settings, SettingsConfigDict
+    from papilio_helpers.settings import Settings, SettingsConfigDict
 
     file = tmp_path / name
     file.write_text(content, encoding="utf-8")
@@ -89,7 +89,7 @@ def test_ini_uses_configparser_and_pydantic_types(tmp_path: Path) -> None:
     pytest.importorskip("pydantic_settings")
     from pydantic import BaseModel
 
-    from papilio_tools.settings import Settings, SettingsConfigDict
+    from papilio_helpers.settings import Settings, SettingsConfigDict
 
     ini = tmp_path / "app.ini"
     ini.write_text("[database]\nport = 5432\nurl = sqlite:///a%20b\n", encoding="utf-8")
@@ -111,7 +111,7 @@ def test_invalid_file_values_raise_native_validation_error(tmp_path: Path) -> No
     pytest.importorskip("pydantic_settings")
     from pydantic import ValidationError
 
-    from papilio_tools.settings import Settings, SettingsConfigDict
+    from papilio_helpers.settings import Settings, SettingsConfigDict
 
     file = tmp_path / "app.json"
     file.write_text('{"workers": "invalid"}', encoding="utf-8")
@@ -129,7 +129,7 @@ def test_dotenv_file_reads_nested_settings(tmp_path: Path) -> None:
     pytest.importorskip("pydantic_settings")
     from pydantic import BaseModel, Field
 
-    from papilio_tools.settings import Settings, SettingsConfigDict
+    from papilio_helpers.settings import Settings, SettingsConfigDict
 
     file = tmp_path / ".env"
     file.write_text("PAPILIO_TEST_DATABASE__POOL__SIZE=10\n", encoding="utf-8")
@@ -155,7 +155,7 @@ def test_refresh_validates_a_new_snapshot_before_replacing_the_old_one(
     pytest.importorskip("pydantic_settings")
     from pydantic import ValidationError
 
-    from papilio_tools.settings import Settings, SettingsConfigDict
+    from papilio_helpers.settings import Settings, SettingsConfigDict
 
     file = tmp_path / "app.toml"
     file.write_text("workers = 2\n", encoding="utf-8")
@@ -180,7 +180,7 @@ def test_settings_without_a_file_or_extra_fields(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pytest.importorskip("pydantic_settings")
-    from papilio_tools.settings import Settings
+    from papilio_helpers.settings import Settings
 
     monkeypatch.chdir(tmp_path)
     (tmp_path / "config.yml").write_text("unwanted: true\n", encoding="utf-8")
@@ -196,7 +196,7 @@ def test_application_controls_required_values_and_extra_fields() -> None:
     pytest.importorskip("pydantic_settings")
     from pydantic import ValidationError
 
-    from papilio_tools.settings import Settings, SettingsConfigDict
+    from papilio_helpers.settings import Settings, SettingsConfigDict
 
     class Options(Settings):
         model_config = SettingsConfigDict(extra="ignore", env_prefix="TEST_OPTIONS_")

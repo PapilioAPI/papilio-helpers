@@ -76,7 +76,7 @@ async def isolated(function: Callable[P, T], /, *args: P.args, **kwargs: P.kwarg
         if error.name != "anyio":
             raise
         raise ModuleNotFoundError(
-            "Install papilio-tools[process] to use process.isolated", name="anyio"
+            "Install papilio-helpers[process] to use process.isolated", name="anyio"
         ) from error
 
     call = partial(function, *args, **kwargs)
