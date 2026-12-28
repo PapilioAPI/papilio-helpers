@@ -137,3 +137,31 @@ def test_early_close_preserves_the_next_window() -> None:
         assert next(source) == 3
 
     asyncio.run(check())
+
+
+def test_cancelled_worker_surfaces_at_its_result_position() -> None:
+    def work(value: int) -> int:
+        if value == 2:
+            raise asyncio.CancelledError
+        return value
+
+    async def check() -> None:
+        source = iter((1, 2, 3))
+        results = thread.imap(work, source, limit=2)
+        assert await anext(results) == 1
+        with pytest.raises(asyncio.CancelledError):
+            await anext(results)
+        assert next(source) == 3
+
+    asyncio.run(check())
+
+
+def test_invalid_limit_is_rejected_before_reading_input() -> None:
+    async def check() -> None:
+        source = iter((1, 2))
+        results = thread.imap(str, source, limit=0)
+        with pytest.raises(ValueError, match="limit must be at least one"):
+            await anext(results)
+        assert next(source) == 1
+
+    asyncio.run(check())

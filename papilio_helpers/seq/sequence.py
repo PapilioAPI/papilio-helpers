@@ -13,7 +13,8 @@ from itertools import (
 )
 from typing import Generic, TypeGuard, TypeVar, overload
 
-from ._batch import batched, check_chunk_size, window_start
+from .._internal._batch import batched
+from ._batch import check_chunk_size, window_start
 from ._consume import count as count_items
 from ._consume import last as last_item
 from ._distinct import unique

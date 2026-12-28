@@ -1,25 +1,11 @@
-import sys
 from collections import deque
 from collections.abc import Callable, Generator, Iterable, Iterator
 from itertools import islice, pairwise
 from typing import TypeVar
 
+from .._internal._batch import batched
+
 T = TypeVar("T")
-
-if sys.version_info >= (3, 12):
-    from itertools import batched as batched
-else:
-
-    def batched(
-        source: Iterable[T], size: int, /
-    ) -> Generator[tuple[T, ...], None, None]:
-        items = iter(source)
-        while True:
-            part = islice(items, size)
-            batch = tuple(part)
-            if not batch:
-                return
-            yield batch
 
 
 def check_chunk_size(size: int, /) -> None:

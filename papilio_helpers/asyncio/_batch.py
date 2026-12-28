@@ -2,7 +2,7 @@ from asyncio import Task, TaskGroup
 from collections.abc import AsyncGenerator, Callable, Coroutine, Iterable
 from typing import TypeVar
 
-from ..seq import chunk
+from .._internal._batch import batched
 
 A = TypeVar("A")
 T = TypeVar("T")
@@ -31,8 +31,7 @@ async def ordered(
     if limit < 1:
         raise ValueError("limit must be at least one")
 
-    # Finish the group before yielding so a failed batch exposes no partial
-    # results and callers can stop without leaving a task group open.
-    for batch in chunk(items, limit):
+    # Close the group before yielding so early exit leaves no open group.
+    for batch in batched(items, limit):
         for task in await _run(call, batch):
             yield task.result()
