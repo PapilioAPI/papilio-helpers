@@ -174,3 +174,37 @@ def test_refresh_validates_a_new_snapshot_before_replacing_the_old_one(
     refreshed = AppSettings()
     assert refreshed.workers == 4
     assert settings.workers == 2
+
+
+def test_settings_without_a_file_or_extra_fields(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("pydantic_settings")
+    from papilio_tools.settings import Settings
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "config.yml").write_text("unwanted: true\n", encoding="utf-8")
+
+    class Empty(Settings):
+        pass
+
+    assert Empty.model_fields == {}
+    assert Empty().model_dump() == {}
+
+
+def test_application_controls_required_values_and_extra_fields() -> None:
+    pytest.importorskip("pydantic_settings")
+    from pydantic import ValidationError
+
+    from papilio_tools.settings import Settings, SettingsConfigDict
+
+    class Options(Settings):
+        model_config = SettingsConfigDict(extra="ignore", env_prefix="TEST_OPTIONS_")
+        label: str
+        enabled: bool = False
+
+    options = Options.model_validate({"label": "", "other": 1})
+    assert options.model_dump() == {"label": "", "enabled": False}
+    with pytest.raises(ValidationError) as failure:
+        Options.model_validate({})
+    assert [issue["loc"] for issue in failure.value.errors()] == [("label",)]

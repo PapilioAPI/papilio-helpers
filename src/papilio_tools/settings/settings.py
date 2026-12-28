@@ -4,7 +4,7 @@ from typing import cast
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource
 from pydantic_settings import SettingsConfigDict as PydanticSettingsConfigDict
 
-from ._files import file_source
+from ._sources import file_source
 
 
 class SettingsConfigDict(PydanticSettingsConfigDict, total=False):
@@ -32,6 +32,7 @@ class Settings(BaseSettings):
             dotenv_settings,
             file_secret_settings,
         )
+        # A file supplies defaults below explicit values, environment and secrets.
         config = cast(SettingsConfigDict, settings_cls.model_config)
         file = config.get("config_file")
         if file is None:
