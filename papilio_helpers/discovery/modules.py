@@ -11,7 +11,10 @@ def load_modules(*names: str) -> list[ModuleType]:
 
 def module_names(package: ModuleType, *, recursive: bool) -> list[str]:
     """Include the package itself before its sorted submodule names."""
-    paths: Iterable[str] = getattr(package, "__path__", ())
+    paths: Iterable[str] | None = getattr(package, "__path__", None)
+    if paths is None:
+        return [package.__name__]
+
     scan = walk_packages if recursive else iter_modules
     prefix = f"{package.__name__}."
     names = sorted(entry.name for entry in scan(paths, prefix))

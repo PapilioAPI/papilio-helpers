@@ -161,3 +161,34 @@ def test_find_relative_and_merge_preserve_selection_order(tmp_path: Path) -> Non
         discovery.find_relative(billing, path=first)
     with pytest.raises(FileNotFoundError):
         discovery.find_relative(tmp_path / "missing", path="domain/models.py")
+
+
+@pytest.mark.parametrize("recursive", [False, True])
+def test_named_search_checks_roots_and_ignores_directories(
+    tmp_path: Path, recursive: bool
+) -> None:
+    config = tmp_path / "settings.py"
+    config.touch()
+    (tmp_path / "db.py").mkdir()
+    assert discovery.find_named(tmp_path, filename="db.py", recursive=recursive) == []
+    with pytest.raises(NotADirectoryError):
+        discovery.find_named(config, filename="db.py", recursive=recursive)
+    with pytest.raises(FileNotFoundError):
+        discovery.find_named(tmp_path / "absent", filename="db.py", recursive=recursive)
+
+
+def test_named_search_sorts_each_root_and_keeps_first_match(tmp_path: Path) -> None:
+    first = tmp_path / "z"
+    second = tmp_path / "a"
+    name = "db[1].py"
+    for folder in (first, second / "z", second / "a", second / ".hidden"):
+        folder.mkdir(parents=True)
+        (folder / name).touch()
+        (folder / "db1.py").touch()
+
+    expected = [first / name, second / ".hidden" / name]
+    expected.extend([second / "a" / name, second / "z" / name])
+    assert discovery.find_named(first, second, tmp_path, filename=name) == expected
+    assert discovery.find_named(first, second, filename=name, recursive=False) == [
+        first / name
+    ]
