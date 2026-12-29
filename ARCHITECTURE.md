@@ -3,6 +3,13 @@
 The package has no mandatory dependencies outside Python. Each public module
 owns its inputs and its behavior. Import only the feature you need.
 
+## Object mapping
+
+[`mapper.to`](docs/mapper.md) inspects the destination when creating the converter.
+The converter reads keys or attributes for each input and calls the destination.
+The caller chooses when to iterate. Mapping one object does not allocate a batch.
+Pydantic and msgspec remain optional and own validation for their respective models.
+
 ## Sequences and workers
 
 ```mermaid

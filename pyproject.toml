@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "papilio-helpers"
 version = "0.1.0.dev0"
-description = "Python sequences, discovery, settings, validators and asynchronous utilities"
+description = "Object mapping, sequences, discovery, settings, validators and async utilities"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -25,6 +25,9 @@ Documentation = "https://github.com/PapilioAPI/papilio-helpers/tree/main/docs"
 Issues = "https://github.com/PapilioAPI/papilio-helpers/issues"
 
 [project.optional-dependencies]
+extensions = ["typing-extensions>=4.5,<5"]
+msgspec = ["msgspec>=0.23,<1"]
+pydantic = ["pydantic>=2.11,<3"]
 process = ["anyio>=4.4,<5"]
 settings = ["pydantic-settings>=2.8,<3"]
 settings-dishka = ["papilio-helpers[settings]", "dishka>=1.8,<2"]

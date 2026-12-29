@@ -1,7 +1,7 @@
 # Moving from Papilio Tools
 
 Use `papilio_helpers` for sequences, settings, discovery, validators and asynchronous helpers.
-Import `to` directly from `mappilio` for object mapping.
+Import `to` from [`papilio_helpers.mapper`](mapper.md) for object mapping. Replace the former `mappilio` dependency with `papilio-helpers` and keep any selected `msgspec`, `pydantic` or `extensions` extras.
 Import `SortDirection` from `papilio_helpers.types`.
 Use `papilio_files.validation.aio.FilePolicy` for asynchronous upload streams.
 Numeric arrays and relational operations are independent packages named `numpilio` and `wings`.
