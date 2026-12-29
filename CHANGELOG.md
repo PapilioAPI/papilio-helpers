@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0
+## 0.0.1
 
 - Bring `to` into `papilio_helpers.mapper` with optional Pydantic, msgspec and typing extensions support.
 - Filter literal filenames during directory traversal and preserve root order.
