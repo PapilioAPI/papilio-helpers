@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "papilio-helpers"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Object mapping, sequences, discovery, settings, validators and async utilities"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -56,3 +56,6 @@ select = ["E", "F", "I"]
 include = ["papilio_helpers", "tests"]
 pythonVersion = "3.11"
 typeCheckingMode = "strict"
+
+[tool.flow.test]
+extras = ["settings-dishka", "settings-yaml", "process", "msgspec", "pydantic", "extensions"]
